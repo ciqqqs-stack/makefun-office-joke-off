@@ -32,6 +32,10 @@ def write_entry(joke: str, output_path: str = OUTPUT_PATH) -> str:
         with os.fdopen(fd, "w", encoding="utf-8", newline="") as f:
             f.write(joke)
         os.replace(tmp_path, output_path)
+        # The grader reads the output as a different user, so the file
+        # must be world-readable (mode 0644): a temp file is 0600 by
+        # default and the mode survives the rename.
+        os.chmod(output_path, 0o644)
     except BaseException:
         try:
             os.unlink(tmp_path)
